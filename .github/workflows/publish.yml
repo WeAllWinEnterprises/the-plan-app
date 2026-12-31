@@ -1,0 +1,31 @@
+# Runs when a version is sent to the "incoming" branch. publish.json says which
+# version and which lane: "early" for the owner, "beta" for the beta testers.
+# Moving a version to "beta" reuses the very files that were tested in "early".
+name: Publish
+on:
+  push:
+    branches: [incoming]
+permissions: { contents: write }
+concurrency: { group: publish }
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          version=$(jq -r .version publish.json); lane=$(jq -r .lane publish.json)
+          [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-z]+\.[0-9]+)?$ ]] && [[ $lane =~ ^(early|beta)$ ]]
+          if [ -d files ] && ! gh release view "v$version" >/dev/null 2>&1; then
+            jq -n --arg v "$version" --rawfile n files/notes.md --rawfile s files/The-PLAN-Windows.exe.sig --arg d "$(date -u +%FT%TZ)" \
+              --arg u "https://github.com/$GH_REPO/releases/download/v$version/The-PLAN-Windows.exe" \
+              '{version: $v, notes: $n, pub_date: $d, platforms: {"windows-x86_64": {url: $u, signature: $s}}}' > files/latest.json
+            gh release create "v$version" files/The-PLAN-Windows.exe files/The-PLAN-Android.apk files/latest.json files/notes.md --prerelease --title "$version" --notes-file files/notes.md
+          fi
+          mkdir out && gh release download "v$version" --dir out
+          gh release view "$lane" >/dev/null 2>&1 || gh release create "$lane" --prerelease --title "$version" --notes ""
+          # The installers first, so that nobody is offered something that is not there yet.
+          gh release upload "$lane" out/The-PLAN-Windows.exe out/The-PLAN-Android.apk --clobber
+          gh release edit "$lane" --title "$version" --notes-file out/notes.md
+          gh release upload "$lane" out/latest.json --clobber
