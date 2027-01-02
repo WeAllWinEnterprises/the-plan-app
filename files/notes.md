@@ -1,0 +1,11 @@
+- **The private report is really private.** "Leave out names, contact details and the address" now also replaces them where somebody typed them: in statements, notes and the log. It says how many it replaced. Your team stays named. Read it through once before you share it, because the app only knows the people and the address in the case.
+- **The weather no longer tells where you were.** The name of the weather station stays out of private reports and review copies.
+- **Another microphone takes over right away.** Plan Bot and a running recording move to the one you pick, and a session goes on.
+- **LIVE stays still.** The buttons no longer move when you film or when Plan Bot starts. A half-typed note is still there when you come back. Entries show the seconds.
+- **Nothing ends by accident.** Closing the app during a recording, a video or a session asks first. In alpha 26 it asked but did not wait for the answer. "End the visit" has an Undo. Your cases show when a visit is still running. A recording can be thrown away.
+- **Visits** show how long they took in words, and say so when one ends before it starts. Whoever starts a visit is on its team.
+- **Import:** pick which cases come in, see which ones are here already, and get told plainly when something is not a case file.
+- **Small warnings, never in the way:** an email address that looks mistyped, a phone number that is not one, a web address that is not one, a building date in the future, or a case number that another case has too.
+- **Evidence:** videos show a picture in the list, the same file is not added twice, and zooming stays in the middle.
+- **Deleted cases** can be deleted for good, under Settings.
+- Night vision has brighter buttons and a dark report. The report leaves out empty headings and questions that nobody answered.
